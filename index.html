@@ -162,11 +162,11 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 {
 // Weekblad: dinsdag boven, donderdag beneden. Per sectie: [id, taak, toelichting]; een:true = kies er één
 const BLADEN={
- di:{titel:'Dinsdag — boven',secs:[
+ di:{titel:'Boven',secs:[
   {k:'Elke keer',items:[['di-vaat','Vaatwasser in- en uitruimen'],['di-blad','Keukenblad schoonmaken'],['di-vuil','Vuilnisbakken keuken legen'],['di-trap','Trap stoffen + afnemen met natte doek'],['di-wc','Alle 3 de toiletten goed schoonmaken'],['di-deur','Voordeur schoonvegen / wegvegen']]},
   {k:'Badkamer boven',een:true,items:[['di-bad1','Normale beurt','spiegel · wasbak en kraan · blad · wc-pot en bril · haren en stof van de vloer · handdoeken'],['di-bad2','Grondige beurt (om de week)','bad met Jif en schuurspons · douche en tegels · kranen ontkalken · wasbak en blad leeg · spiegels · wc binnen en buiten · afvoer · kastjes en planchet · vloer stofzuigen én dweilen · vuilnisbak']]},
   {k:'Boven',items:[['di-bedm','Bed Martijn verschonen'],['di-luca','Kamer Luca schoonmaken + bed verschonen','om de week'],['di-log1','Logeerkamer stofzuigen — ook onder het bed'],['di-log2','Logeerkamer bed verschonen'],['di-was','Was boven aanzetten + ophangen + vouwen'],['di-vuilb','Vuilnisbakken boven nalopen — legen als ze vol zitten'],['di-wcr','Wc-rollen bijvullen boven'],['di-plant','Planten boven water geven']]}]},
- do:{titel:'Donderdag — beneden',secs:[
+ do:{titel:'Beneden',secs:[
   {k:'Elke keer',items:[['do-vaat','Vaatwasser in- en uitruimen'],['do-blad','Keukenblad schoonmaken'],['do-vuil','Vuilnisbakken keuken legen'],['do-trap','Trap stoffen + afnemen met natte doek'],['do-wc','Alle 3 de toiletten — doekje eroverheen']]},
   {k:'Badkamer beneden',een:true,items:[['do-bad1','Doekje eroverheen','spiegel · wasbak en kraan · blad · wc-pot en bril · vloer even nalopen'],['do-bad2','Grondige beurt (1× per maand)','vloer stofzuigen én dweilen · wc grondig binnen en buiten · wasbak, kraan en blad · spiegels · tegels en wand · kastje · vuilnisbak']]},
   {k:'Beneden',items:[['do-rand','Stofzuigen randen en hoeken + onder de eettafel'],['do-robot','Robotstofzuigers: water aanvullen + legen'],['do-kast','Woonkamer + hal: kastjes afstoffen en schoonmaken'],['do-vens','Vensterbanken afnemen'],['do-deur','Binnendeuren afnemen + vingerafdrukken weghalen'],['do-keuk','Keuken schoonmaken'],['do-sport','Sportruimte schoonmaken'],['do-kant','Kantoor schoonmaken'],['do-bed','Bed beneden verschonen'],['do-kamer','Kamer beneden stofzuigen'],['do-wcr','Wc-rollen bijvullen beneden'],['do-plant','Planten beneden water geven']]},
@@ -174,7 +174,7 @@ const BLADEN={
   {k:'Grote klus van de week',een:true,items:[['do-koel','Koelkast grondig schoonmaken'],['do-oven','Oven en magnetron reinigen'],['do-lades','Kasten en lades keuken uitnemen'],['do-plint','Plinten afnemen boven en beneden']]}]}
 };
 const ITEM={};for(const b in BLADEN)BLADEN[b].secs.forEach(sc=>sc.items.forEach(([id,t,sub])=>ITEM[id]={id,t,sub:sub||'',sec:sc.k,blad:b,een:!!sc.een}));
-const bladVan=(d,v)=>v.blad!==undefined?v.blad:({2:'di',4:'do'})[parse(d).getDay()]||'';
+const bladVan=(d,v)=>BLADEN[v.blad]?v.blad:parse(d).getDay()===4?'do':'di';
 const SMALL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -287,9 +287,9 @@ function render(){
  if(owner){
   const bl=bladVan(cur,v),B=BLADEN[bl],byTpl={};v.tasks.forEach(t=>{if(t.tpl)byTpl[t.tpl]=t});
   const extra=v.tasks.filter(t=>!t.tpl||!B||ITEM[t.tpl]?.blad!==bl);
-  h+=`<section style="margin-top:0"><div class="bladkies" role="group" aria-label="Weekblad"><span>Weekblad:</span>${[['di','Boven'],['do','Beneden'],['','Geen']].map(([k,l])=>`<button class="chip" data-blad="${k}" aria-pressed="${bl===k}">${l}</button>`).join('')}</div>
+  h+=`<section style="margin-top:0"><div class="bladkies" role="group" aria-label="Weekblad"><span>Verdieping:</span>${[['di','Boven'],['do','Beneden']].map(([k,l])=>`<button class="chip" data-blad="${k}" aria-pressed="${bl===k}">${l}</button>`).join('')}</div>
    <div class="row" style="margin-top:8px"><button class="ghost" data-wd="2">Naar dinsdag</button><button class="ghost" data-wd="4">Naar donderdag</button></div></section>`;
-  if(B)h+=`<section><h2>${esc(B.titel)}</h2><div class="cols"><span>Deze week</span><span>Gedaan</span></div>${B.secs.map((sc,si)=>`<h3 class="sec">${esc(sc.k)}${sc.een?' <em>· kies er één</em>':''}${sc.een?'':`<button class="ghost mini2" data-all="${si}">${sc.items.every(([id])=>byTpl[id])?'Alles uit':'Alles aan'}</button>`}</h3>
+  if(B)h+=`<section><h2>${esc(B.titel)}</h2><div class="cols"><span>Deze week</span><span>Gedaan</span></div>${B.secs.map((sc,si)=>`<h3 class="sec">${esc(sc.k)}${sc.een?' <em>· kies er één</em>':''}</h3>
    <ul class="sheet">${sc.items.map(([id,t,sub])=>{const x=byTpl[id];return `<li class="srow${x?' on':''}${x?.done?' fin':''}">
     <button class="plan" role="checkbox" aria-checked="${!!x}" data-plan="${id}" aria-label="${esc(t)} deze week">${SMALL}</button>
     <div class="st2"><span class="t2">${esc(t)}</span>${sub?`<small class="sub">${esc(sub)}</small>`:''}${x?.note?`<div class="note"><b>Opmerking:</b> ${esc(x.note)}</div>`:''}</div>
@@ -309,7 +309,7 @@ function render(){
   </section>`;
  }else{
   h+=`${v.instr?`<div class="box y"><p><b>Van de opdrachtgever:</b>\n${esc(v.instr)}</p></div>`:''}
-  <section${v.instr?'':' style="margin-top:0"'}><h2>${cur===ymd(new Date())?'Vandaag te doen':'Te doen'}</h2>
+  <section${v.instr?'':' style="margin-top:0"'}><h2>${esc(BLADEN[bladVan(cur,v)].titel)}</h2>
    ${v.tasks.length?groups(v).map(([k,ts])=>`${k?`<h3 class="sec">${esc(k)}</h3>`:''}<ul class="list">${ts.map((t,i)=>taskRow(t,i,false)).join('')}</ul>`).join(''):'<p class="empty">Er staan voor deze dag geen taken klaar.</p>'}</section>
   <section><h2>Opmerkingen voor de opdrachtgever</h2>
    <textarea id="remark" placeholder="Bijvoorbeeld: de stofzuigerzak is vol, wc-papier bijna op.">${esc(v.remark)}</textarea>
