@@ -28,25 +28,26 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 .band{padding:clamp(20px,4vw,44px) max(5vw,16px)}
+header.band{padding-block:12px 14px}
 .wrap{max-width:760px;margin:0 auto}
 header{background:var(--band);color:var(--onband)}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.brand{font:700 18px Outfit,sans-serif;display:flex;align-items:center;gap:10px}
-.brand svg{width:30px;height:30px}
-.roles{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:4px}
-.roles button{border:0;background:none;color:#fff;font:600 14px Figtree,sans-serif;padding:0 16px;min-height:40px;border-radius:999px;cursor:pointer}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.brand{font:700 16px Outfit,sans-serif;display:flex;align-items:center;gap:8px}
+.brand svg{width:24px;height:24px}
+.roles{display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px;order:3}
+.roles button{border:0;background:none;color:#fff;font:600 13px Figtree,sans-serif;padding:0 12px;min-height:32px;border-radius:999px;cursor:pointer}
 .roles button[aria-pressed=true]{background:#fff;color:#1f4fd8}
-.day{display:flex;align-items:center;gap:10px;margin-top:22px}
-.day h1{font-size:clamp(28px,6vw,46px);flex:1}
-.day small{display:block;font:500 15px Figtree,sans-serif;opacity:.85;margin-bottom:4px}
-.nav{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:20px;cursor:pointer;flex:none}
+.day{display:flex;align-items:center;gap:8px;margin-top:10px}
+.day h1{font-size:clamp(20px,4.6vw,28px);flex:1;line-height:1.15}
+.day small{display:block;font:500 13px Figtree,sans-serif;opacity:.85;margin-bottom:1px}
+.nav{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:20px;cursor:pointer;flex:none}
 .nav:hover{background:rgba(255,255,255,.15)}
-.todaybtn{border:0;background:var(--lemon);color:#1a1a1a;font:600 14px Figtree,sans-serif;border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer;margin-top:12px}
-input[type=date].pick{font:600 14px Figtree,sans-serif;border:0;border-radius:999px;padding:0 12px;min-height:36px;margin-top:12px;margin-left:6px;background:rgba(255,255,255,.16);color:#fff;color-scheme:dark}
-.prog{margin-top:22px;display:flex;align-items:center;gap:14px}
-.bar{flex:1;height:14px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+.todaybtn{border:0;background:var(--lemon);color:#1a1a1a;font:600 14px Figtree,sans-serif;border-radius:999px;padding:0 12px;min-height:30px;cursor:pointer;flex:none}
+input[type=date].pick{font:600 14px Figtree,sans-serif;border:0;border-radius:999px;padding:0 10px;min-height:30px;font-size:13px;flex:none;background:rgba(255,255,255,.16);color:#fff;color-scheme:dark}
+.prog{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bar{flex:1 1 80px;height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--lemon);border-radius:99px;transition:width .4s}
-.prog b{font:700 20px Outfit,sans-serif;white-space:nowrap}
+.prog b{font:600 14px Figtree,sans-serif;white-space:nowrap}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
 .msg{background:var(--card);border-radius:14px;padding:14px 16px;color:var(--mut)}
 .msg.err{color:var(--warn)}
@@ -97,7 +98,7 @@ textarea{min-height:84px;resize:vertical}
 .save.on{opacity:1}
 .empty{padding:22px 0;color:var(--mut)}
 .who{display:flex;align-items:center;gap:8px;font-size:14px;margin-left:auto}
-.out{border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font:600 13px Figtree,sans-serif;border-radius:999px;padding:0 12px;min-height:36px;cursor:pointer}
+.out{border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font:600 12px Figtree,sans-serif;border-radius:999px;padding:0 10px;min-height:30px;cursor:pointer}
 .login{max-width:420px}
 .login label{display:block;font-weight:600;margin:14px 0 6px}
 .login input{width:100%}
@@ -151,8 +152,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
    <h1><small id="rel">Vandaag</small><span id="dTitle">…</span></h1>
    <button class="nav" id="next" aria-label="Volgende dag">›</button>
   </div>
-  <button class="todaybtn" id="today">Naar vandaag</button><input type="date" class="pick" id="pick" aria-label="Kies een datum">
-  <div class="prog"><div class="bar"><i id="pBar" style="width:0"></i></div><b id="pTxt">0 van 0</b></div>
+  <div class="prog"><input type="date" class="pick" id="pick" aria-label="Kies een datum"><button class="todaybtn" id="today">Vandaag</button><div class="bar"><i id="pBar" style="width:0"></i></div><b id="pTxt">0 van 0</b></div>
  </div>
 </header>
 <main class="band">
@@ -229,7 +229,7 @@ function header(){
  const t=ymd(new Date()),diff=Math.round((parse(cur)-parse(t))/864e5);
  $('rel').textContent=diff===0?'Vandaag':diff===1?'Morgen':diff===-1?'Gisteren':diff>0?'Over '+diff+' dagen':Math.abs(diff)+' dagen geleden';
  $('dTitle').textContent=fmtDay(cur);
- $('pick').value=cur;
+ $('pick').value=cur;$('today').hidden=cur===t;
  const v=day(cur),n=v.tasks.length,k=v.tasks.filter(x=>x.done).length;
  $('pBar').style.width=(n?k/n*100:0)+'%';
  $('pTxt').textContent=n?k+' van '+n+' klaar':'Geen taken';
