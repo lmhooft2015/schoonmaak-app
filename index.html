@@ -229,11 +229,16 @@ $('next').onclick=()=>{const x=parse(cur);x.setDate(x.getDate()+1);go(ymd(x))};
 $('today').onclick=()=>go(ymd(new Date()));
 $('pick').onchange=e=>{if(e.target.value)go(e.target.value)};
 
+// Schoonmaakster: alleen vandaag; is vandaag leeg, dan de eerstvolgende ingevulde dag
+function cleanerDay(){const t=ymd(new Date());return (Array.isArray(days[t]?.tasks)&&days[t].tasks.length)||!nextPlanned()?t:nextPlanned()}
 function header(){
+ const cl=role==='clean'&&!!sess;if(cl&&loaded)cur=cleanerDay();
+ for(const id of ['prev','next','pick','today'])if(cl)$(id).hidden=true;
+ if(!cl){$('prev').hidden=false;$('next').hidden=false;$('pick').hidden=false}
  const t=ymd(new Date()),diff=Math.round((parse(cur)-parse(t))/864e5);
  $('rel').textContent=diff===0?'Vandaag':diff===1?'Morgen':diff===-1?'Gisteren':diff>0?'Over '+diff+' dagen':Math.abs(diff)+' dagen geleden';
  $('dTitle').textContent=fmtDay(cur);
- $('pick').value=cur;$('today').hidden=cur===t;
+ $('pick').value=cur;$('today').hidden=cl||cur===t;
  const v=day(cur),n=v.tasks.length,k=v.tasks.filter(x=>x.done).length;
  $('pBar').style.width=(n?k/n*100:0)+'%';
  $('pTxt').textContent=n?k+' van '+n+' klaar':'Geen taken';
@@ -256,10 +261,10 @@ function taskRow(t,i,owner){
 
 function recent(){
  const t=ymd(new Date());
- const clean=role==='clean',np=nextPlanned();
- const list=clean?(np?[np]:[]):Object.keys(days).filter(d=>day(d).tasks.length||day(d).remark).sort().reverse().slice(0,12);
+ if(role==='clean')return '';
+ const list=Object.keys(days).filter(d=>day(d).tasks.length||day(d).remark).sort().reverse().slice(0,12);
  if(!list.length)return '';
- return `<section><h2>${clean?'Volgende keer':'Recente en geplande dagen'}</h2><div class="days">${list.map(d=>{const v=day(d),n=v.tasks.length,k=v.tasks.filter(x=>x.done).length,notes=v.tasks.filter(x=>x.note).length+(v.remark?1:0);
+ return `<section><h2>Recente en geplande dagen</h2><div class="days">${list.map(d=>{const v=day(d),n=v.tasks.length,k=v.tasks.filter(x=>x.done).length,notes=v.tasks.filter(x=>x.note).length+(v.remark?1:0);
   return `<button class="dc" data-go="${esc(d)}" aria-current="${d===cur}"><b>${esc(fmtShort(d))}${d===t?' · vandaag':''}</b><span>${k} van ${n} klaar</span>${notes?`<span class="badge">${notes} opm.</span>`:''}<div class="mini"><i style="width:${n?k/n*100:0}%"></i></div></button>`}).join('')}</div></section>`;
 }
 
