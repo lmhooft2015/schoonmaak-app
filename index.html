@@ -382,7 +382,7 @@ async function start(){
  }
 }
 start();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let herl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!herl&&!busy){herl=true;location.reload()}})}
 }
 </script>
 </body>
