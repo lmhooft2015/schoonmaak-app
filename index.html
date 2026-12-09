@@ -129,6 +129,7 @@ h3.sec em{font-style:normal;font-weight:500;color:var(--mut)}
 .srow.on .gd{border-color:var(--line)}
 .gd.ok{background:var(--blue);border-color:var(--blue)!important}
 .tm{grid-column:3;font-size:12px;color:var(--mut);text-align:center}
+h2.grp{font-size:24px;margin:30px 0 2px;padding-top:12px;border-top:3px solid var(--blue)}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:18px}
 @media(max-width:600px){.add{grid-template-columns:minmax(0,1fr) auto}.add select{grid-column:1/3}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -160,21 +161,18 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <div class="save" id="save" role="status"></div>
 <script>
 {
-// Weekblad: dinsdag boven, donderdag beneden. Per sectie: [id, taak, toelichting]; een:true = kies er één
-const BLADEN={
- di:{titel:'Boven',secs:[
-  {k:'Elke keer',items:[['di-vaat','Vaatwasser in- en uitruimen'],['di-blad','Keukenblad schoonmaken'],['di-vuil','Vuilnisbakken keuken legen'],['di-trap','Trap stoffen + afnemen met natte doek'],['di-wc','Alle 3 de toiletten goed schoonmaken'],['di-deur','Voordeur schoonvegen / wegvegen']]},
-  {k:'Badkamer boven',een:true,items:[['di-bad1','Normale beurt','spiegel · wasbak en kraan · blad · wc-pot en bril · haren en stof van de vloer · handdoeken'],['di-bad2','Grondige beurt (om de week)','bad met Jif en schuurspons · douche en tegels · kranen ontkalken · wasbak en blad leeg · spiegels · wc binnen en buiten · afvoer · kastjes en planchet · vloer stofzuigen én dweilen · vuilnisbak']]},
-  {k:'Boven',items:[['di-bedm','Bed Martijn verschonen'],['di-luca','Kamer Luca schoonmaken + bed verschonen','om de week'],['di-log1','Logeerkamer stofzuigen — ook onder het bed'],['di-log2','Logeerkamer bed verschonen'],['di-was','Was boven aanzetten + ophangen + vouwen'],['di-vuilb','Vuilnisbakken boven nalopen — legen als ze vol zitten'],['di-wcr','Wc-rollen bijvullen boven'],['di-plant','Planten boven water geven']]}]},
- do:{titel:'Beneden',secs:[
-  {k:'Elke keer',items:[['do-vaat','Vaatwasser in- en uitruimen'],['do-blad','Keukenblad schoonmaken'],['do-vuil','Vuilnisbakken keuken legen'],['do-trap','Trap stoffen + afnemen met natte doek'],['do-wc','Alle 3 de toiletten — doekje eroverheen']]},
-  {k:'Badkamer beneden',een:true,items:[['do-bad1','Doekje eroverheen','spiegel · wasbak en kraan · blad · wc-pot en bril · vloer even nalopen'],['do-bad2','Grondige beurt (1× per maand)','vloer stofzuigen én dweilen · wc grondig binnen en buiten · wasbak, kraan en blad · spiegels · tegels en wand · kastje · vuilnisbak']]},
-  {k:'Beneden',items:[['do-rand','Stofzuigen randen en hoeken + onder de eettafel'],['do-robot','Robotstofzuigers: water aanvullen + legen'],['do-kast','Woonkamer + hal: kastjes afstoffen en schoonmaken'],['do-vens','Vensterbanken afnemen'],['do-deur','Binnendeuren afnemen + vingerafdrukken weghalen'],['do-keuk','Keuken schoonmaken'],['do-sport','Sportruimte schoonmaken'],['do-kant','Kantoor schoonmaken'],['do-bed','Bed beneden verschonen'],['do-kamer','Kamer beneden stofzuigen'],['do-wcr','Wc-rollen bijvullen beneden'],['do-plant','Planten beneden water geven']]},
-  {k:'Was en strijk',items:[['do-was','Wasmachine aanzetten (was beneden) + ophangen'],['do-strijk','Strijken met het stoomapparaat'],['do-hang','Kleding ophangen aan de hangers']]},
-  {k:'Grote klus van de week',een:true,items:[['do-koel','Koelkast grondig schoonmaken'],['do-oven','Oven en magnetron reinigen'],['do-lades','Kasten en lades keuken uitnemen'],['do-plint','Plinten afnemen boven en beneden']]}]}
-};
-const ITEM={};for(const b in BLADEN)BLADEN[b].secs.forEach(sc=>sc.items.forEach(([id,t,sub])=>ITEM[id]={id,t,sub:sub||'',sec:sc.k,blad:b,een:!!sc.een}));
-const bladVan=(d,v)=>BLADEN[v.blad]?v.blad:parse(d).getDay()===4?'do':'di';
+// Eén lijst: g = groep (kopje), een:true = kies er één. Per taak: [id, taak, toelichting]
+const SECS=[
+ {g:'Elke keer',k:'',items:[['di-vaat','Vaatwasser in- en uitruimen'],['di-blad','Keukenblad schoonmaken'],['di-vuil','Vuilnisbakken keuken legen'],['di-trap','Trap stoffen + afnemen met natte doek'],['di-wc','Alle 3 de toiletten goed schoonmaken'],['do-wc','Alle 3 de toiletten — doekje eroverheen'],['di-deur','Voordeur schoonvegen / wegvegen']]},
+ {g:'Boven',k:'Badkamer boven',een:true,items:[['di-bad1','Normale beurt','spiegel · wasbak en kraan · blad · wc-pot en bril · haren en stof van de vloer · handdoeken'],['di-bad2','Grondige beurt (om de week)','bad met Jif en schuurspons · douche en tegels · kranen ontkalken · wasbak en blad leeg · spiegels · wc binnen en buiten · afvoer · kastjes en planchet · vloer stofzuigen én dweilen · vuilnisbak']]},
+ {g:'Boven',k:'Kamers en was boven',items:[['di-bedm','Bed Martijn verschonen'],['di-luca','Kamer Luca schoonmaken + bed verschonen','om de week'],['di-log1','Logeerkamer stofzuigen — ook onder het bed'],['di-log2','Logeerkamer bed verschonen'],['di-was','Was boven aanzetten + ophangen + vouwen'],['di-vuilb','Vuilnisbakken boven nalopen — legen als ze vol zitten'],['di-wcr','Wc-rollen bijvullen boven'],['di-plant','Planten boven water geven']]},
+ {g:'Beneden',k:'Badkamer beneden',een:true,items:[['do-bad1','Doekje eroverheen','spiegel · wasbak en kraan · blad · wc-pot en bril · vloer even nalopen'],['do-bad2','Grondige beurt (1× per maand)','vloer stofzuigen én dweilen · wc grondig binnen en buiten · wasbak, kraan en blad · spiegels · tegels en wand · kastje · vuilnisbak']]},
+ {g:'Beneden',k:'Kamers beneden',items:[['do-rand','Stofzuigen randen en hoeken + onder de eettafel'],['do-robot','Robotstofzuigers: water aanvullen + legen'],['do-kast','Woonkamer + hal: kastjes afstoffen en schoonmaken'],['do-vens','Vensterbanken afnemen'],['do-deur','Binnendeuren afnemen + vingerafdrukken weghalen'],['do-keuk','Keuken schoonmaken'],['do-sport','Sportruimte schoonmaken'],['do-kant','Kantoor schoonmaken'],['do-bed','Bed beneden verschonen'],['do-kamer','Kamer beneden stofzuigen'],['do-wcr','Wc-rollen bijvullen beneden'],['do-plant','Planten beneden water geven']]},
+ {g:'Beneden',k:'Was en strijk',items:[['do-was','Wasmachine aanzetten (was beneden) + ophangen'],['do-strijk','Strijken met het stoomapparaat'],['do-hang','Kleding ophangen aan de hangers']]},
+ {g:'Beneden',k:'Grote klus van de week',een:true,items:[['do-koel','Koelkast grondig schoonmaken'],['do-oven','Oven en magnetron reinigen'],['do-lades','Kasten en lades keuken uitnemen'],['do-plint','Plinten afnemen boven en beneden']]}
+];
+const ITEM={},ORDER=[];SECS.forEach((sc,si)=>sc.items.forEach(([id,t,sub])=>{ITEM[id]={id,t,sub:sub||'',si,een:!!sc.een};ORDER.push(id)}));
+const secHead=(sc,prev,own=true)=>(sc.g!==prev?.g?`<h2 class="grp">${esc(sc.g)}</h2>`:'')+(sc.k?`<h3 class="sec">${esc(sc.k)}${sc.een&&own?' <em>· kies er één</em>':''}</h3>`:'');
 const SMALL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -261,11 +259,9 @@ function recent(){
 }
 
 function groups(v){
- const order=[];for(const b in BLADEN)BLADEN[b].secs.forEach(sc=>order.push(sc.k));
- const m=new Map();for(const t of v.tasks){const k=t.tpl&&ITEM[t.tpl]?ITEM[t.tpl].sec:'Extra deze week';if(!m.has(k))m.set(k,[]);m.get(k).push(t)}
- const rank=k=>{const i=order.indexOf(k);return i<0?999:i};
- for(const ts of m.values())ts.sort((a,b)=>(a.tpl&&ITEM[a.tpl]?Object.keys(ITEM).indexOf(a.tpl):1e4)-(b.tpl&&ITEM[b.tpl]?Object.keys(ITEM).indexOf(b.tpl):1e4));
- return [...m.entries()].sort((a,b)=>rank(a[0])-rank(b[0]));
+ const out=[];SECS.forEach((sc,si)=>{const ts=v.tasks.filter(t=>ITEM[t.tpl]?.si===si).sort((a,b)=>ORDER.indexOf(a.tpl)-ORDER.indexOf(b.tpl));if(ts.length)out.push([sc,ts])});
+ const ex=v.tasks.filter(t=>!t.tpl||!ITEM[t.tpl]);if(ex.length)out.push([{g:'Extra deze week',k:''},ex]);
+ return out;
 }
 function render(){
  header();
@@ -285,18 +281,16 @@ function render(){
  const prevDay=Object.keys(days).filter(d=>d<cur&&day(d).tasks.length).sort().pop();
  let h='';
  if(owner){
-  const bl=bladVan(cur,v),B=BLADEN[bl],byTpl={};v.tasks.forEach(t=>{if(t.tpl)byTpl[t.tpl]=t});
-  const extra=v.tasks.filter(t=>!t.tpl||!B||ITEM[t.tpl]?.blad!==bl);
-  h+=`<section style="margin-top:0"><div class="bladkies" role="group" aria-label="Weekblad"><span>Verdieping:</span>${[['di','Boven'],['do','Beneden']].map(([k,l])=>`<button class="chip" data-blad="${k}" aria-pressed="${bl===k}">${l}</button>`).join('')}</div>
-   <div class="row" style="margin-top:8px"><button class="ghost" data-wd="2">Naar dinsdag</button><button class="ghost" data-wd="4">Naar donderdag</button></div></section>`;
-  if(B)h+=`<section><h2>${esc(B.titel)}</h2><div class="cols"><span>Deze week</span><span>Gedaan</span></div>${B.secs.map((sc,si)=>`<h3 class="sec">${esc(sc.k)}${sc.een?' <em>· kies er één</em>':''}</h3>
+  const byTpl={};v.tasks.forEach(t=>{if(t.tpl&&ITEM[t.tpl])byTpl[t.tpl]=t});
+  const extra=v.tasks.filter(t=>!t.tpl||!ITEM[t.tpl]);
+  h+=`<section style="margin-top:0"><p class="hint" style="margin:0 0 4px">Vink links aan wat er moet gebeuren. Rechts zie je wat er gedaan is.</p><div class="cols"><span>Deze keer</span><span>Gedaan</span></div>${SECS.map((sc,si)=>`${secHead(sc,SECS[si-1])}
    <ul class="sheet">${sc.items.map(([id,t,sub])=>{const x=byTpl[id];return `<li class="srow${x?' on':''}${x?.done?' fin':''}">
-    <button class="plan" role="checkbox" aria-checked="${!!x}" data-plan="${id}" aria-label="${esc(t)} deze week">${SMALL}</button>
+    <button class="plan" role="checkbox" aria-checked="${!!x}" data-plan="${id}" aria-label="${esc(t)}">${SMALL}</button>
     <div class="st2"><span class="t2">${esc(t)}</span>${sub?`<small class="sub">${esc(sub)}</small>`:''}${x?.note?`<div class="note"><b>Opmerking:</b> ${esc(x.note)}</div>`:''}</div>
     <span class="gd${x?.done?' ok':''}" title="${x?.done?'Gedaan om '+esc(hhmm(x.at)):x?'Nog niet gedaan':''}">${x?SMALL:''}</span>${x?.done?`<span class="tm">${esc(hhmm(x.at))}</span>`:''}</li>`}).join('')}</ul>`).join('')}</section>`;
-  h+=`<section><h2>${B?'Extra deze week':'Taken voor deze dag'}</h2>
-   ${extra.length?`<ul class="list">${extra.map((t,i)=>taskRow(t,i,true)).join('')}</ul>`:(B?'':`<p class="empty">Nog geen taken. Kies hierboven een weekblad of voeg zelf taken toe${prevDay?', of neem de lijst van een vorige keer over':''}.</p>`)}
-   <form class="add" id="addF" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="aTxt" placeholder="${B?'Extra taak of andere grote klus':'Nieuwe taak, bijv. ramen zemen'}" aria-label="Nieuwe taak" maxlength="160"><button class="btn">Voeg toe</button></form>
+  h+=`<section><h2 class="grp">Extra deze week</h2>
+   ${extra.length?`<ul class="list">${extra.map((t,i)=>taskRow(t,i,true)).join('')}</ul>`:''}
+   <form class="add" id="addF" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="aTxt" placeholder="Extra taak of andere grote klus" aria-label="Nieuwe taak" maxlength="160"><button class="btn">Voeg toe</button></form>
    ${prevDay&&!v.tasks.length?`<div class="row"><button class="btn o" id="copy">Lijst van ${esc(fmtShort(prevDay))} overnemen</button></div>`:''}
   </section>
   <section><h2>Instructie voor de schoonmaakster</h2>
@@ -309,8 +303,8 @@ function render(){
   </section>`;
  }else{
   h+=`${v.instr?`<div class="box y"><p><b>Van de opdrachtgever:</b>\n${esc(v.instr)}</p></div>`:''}
-  <section${v.instr?'':' style="margin-top:0"'}><h2>${esc(BLADEN[bladVan(cur,v)].titel)}</h2>
-   ${v.tasks.length?groups(v).map(([k,ts])=>`${k?`<h3 class="sec">${esc(k)}</h3>`:''}<ul class="list">${ts.map((t,i)=>taskRow(t,i,false)).join('')}</ul>`).join(''):'<p class="empty">Er staan voor deze dag geen taken klaar.</p>'}</section>
+  <section${v.instr?'':' style="margin-top:0"'}><h2>${cur===ymd(new Date())?'Vandaag te doen':'Te doen'}</h2>
+   ${v.tasks.length?groups(v).map(([sc,ts],n,a)=>`${secHead(sc,a[n-1]?.[0],false)}<ul class="list">${ts.map((t,i)=>taskRow(t,i,false)).join('')}</ul>`).join(''):'<p class="empty">Er staan voor deze dag geen taken klaar.</p>'}</section>
   <section><h2>Opmerkingen voor de opdrachtgever</h2>
    <textarea id="remark" placeholder="Bijvoorbeeld: de stofzuigerzak is vol, wc-papier bijna op.">${esc(v.remark)}</textarea>
    <div class="row"><button class="btn y" id="finish">${v.finished?'Opnieuw klaar melden':'Ik ben klaar'}</button>${v.finished?`<span class="hint">Klaar gemeld om ${esc(hhmm(v.finishedAt))}</span>`:'<span class="hint">Opmerking wordt ook bewaard als je buiten het veld klikt.</span>'}</div>
@@ -342,11 +336,7 @@ $('app').addEventListener('click',e=>{
  else if(b.id==='inst'&&deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null;render()})}
  else if(b.id==='retry'){failed='';render();start()}
  else if(ds.plan){const it=ITEM[ds.plan],on=!day(cur).tasks.some(t=>t.tpl===it.id);
-  save(cur,v=>{if(on){if(it.een)v.tasks=v.tasks.filter(t=>!(t.tpl&&ITEM[t.tpl]?.sec===it.sec&&ITEM[t.tpl]?.blad===it.blad));if(!v.tasks.some(t=>t.tpl===it.id))v.tasks.push({id:uid(),tpl:it.id,t:it.t,sub:it.sub,done:false})}else v.tasks=v.tasks.filter(t=>t.tpl!==it.id)})}
- else if(ds.all!==undefined){const bl=bladVan(cur,day(cur)),sc=BLADEN[bl].secs[+ds.all],have=new Set(day(cur).tasks.map(t=>t.tpl)),allOn=sc.items.every(([id])=>have.has(id));
-  save(cur,v=>{if(allOn)v.tasks=v.tasks.filter(t=>!sc.items.some(([id])=>id===t.tpl));else sc.items.forEach(([id])=>{if(!v.tasks.some(t=>t.tpl===id)){const it=ITEM[id];v.tasks.push({id:uid(),tpl:id,t:it.t,sub:it.sub,done:false})}})})}
- else if(ds.blad!==undefined){const k=ds.blad;save(cur,v=>{v.blad=k})}
- else if(ds.wd){const x=new Date();x.setHours(0,0,0,0);while(x.getDay()!==+ds.wd)x.setDate(x.getDate()+1);go(ymd(x))}
+  save(cur,v=>{if(on){if(it.een)v.tasks=v.tasks.filter(t=>ITEM[t.tpl]?.si!==it.si);if(!v.tasks.some(t=>t.tpl===it.id))v.tasks.push({id:uid(),tpl:it.id,t:it.t,sub:it.sub,done:false})}else v.tasks=v.tasks.filter(t=>t.tpl!==it.id)})}
  else if(ds.go){go(ds.go)}
  else if(b.id==='copy'){const src=Object.keys(days).filter(d=>d<cur&&day(d).tasks.length).sort().pop();if(src){const tl=day(src).tasks.map(t=>({t:t.t,room:t.room,tpl:t.tpl,sub:t.sub})),sb=day(src).blad,ins=day(src).instr;save(cur,v=>{if(!v.tasks.length)v.tasks=tl.map(t=>({...t,id:uid(),done:false}));if(!v.instr)v.instr=ins;if(v.blad===undefined&&sb!==undefined)v.blad=sb})}}
  else if(b.id==='finish'){const r=$('remark').value.trim();save(cur,v=>{v.remark=r;v.finished=true;v.finishedAt=Date.now()})}
