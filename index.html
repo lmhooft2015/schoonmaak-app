@@ -203,7 +203,10 @@ async function load(){
  for(const x of rows||[])next[x.datum]=x.data||{};
  days=next;loaded=true;failed='';
 }
-function day(d){const x=days[d]||{};return{tasks:Array.isArray(x.tasks)?x.tasks:[],instr:x.instr||'',remark:x.remark||'',finished:!!x.finished,finishedAt:x.finishedAt||null,...(x.blad!==undefined?{blad:x.blad}:{})}}
+// Schoonmaakster ziet alleen vandaag, eerdere dagen en de eerstvolgende ingevulde dag
+function nextPlanned(){const t=ymd(new Date());return Object.keys(days).filter(d=>d>t&&Array.isArray(days[d]?.tasks)&&days[d].tasks.length).sort()[0]||null}
+const verborgen=d=>role==='clean'&&d>ymd(new Date())&&d!==nextPlanned();
+function day(d){const x=verborgen(d)?{}:(days[d]||{});return{tasks:Array.isArray(x.tasks)?x.tasks:[],instr:x.instr||'',remark:x.remark||'',finished:!!x.finished,finishedAt:x.finishedAt||null,...(x.blad!==undefined?{blad:x.blad}:{})}}
 let toastT;
 function toast(t){const s=$('save');s.textContent=t;s.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>s.classList.remove('on'),1800)}
 // Wijziging: eerst meteen op het scherm, dan verse stand ophalen, wijziging daarop toepassen en wegschrijven
@@ -253,9 +256,10 @@ function taskRow(t,i,owner){
 
 function recent(){
  const t=ymd(new Date());
- const list=Object.keys(days).filter(d=>day(d).tasks.length||day(d).remark).sort().reverse().slice(0,12);
+ const clean=role==='clean',np=nextPlanned();
+ const list=clean?(np?[np]:[]):Object.keys(days).filter(d=>day(d).tasks.length||day(d).remark).sort().reverse().slice(0,12);
  if(!list.length)return '';
- return `<section><h2>Recente en geplande dagen</h2><div class="days">${list.map(d=>{const v=day(d),n=v.tasks.length,k=v.tasks.filter(x=>x.done).length,notes=v.tasks.filter(x=>x.note).length+(v.remark?1:0);
+ return `<section><h2>${clean?'Volgende keer':'Recente en geplande dagen'}</h2><div class="days">${list.map(d=>{const v=day(d),n=v.tasks.length,k=v.tasks.filter(x=>x.done).length,notes=v.tasks.filter(x=>x.note).length+(v.remark?1:0);
   return `<button class="dc" data-go="${esc(d)}" aria-current="${d===cur}"><b>${esc(fmtShort(d))}${d===t?' · vandaag':''}</b><span>${k} van ${n} klaar</span>${notes?`<span class="badge">${notes} opm.</span>`:''}<div class="mini"><i style="width:${n?k/n*100:0}%"></i></div></button>`}).join('')}</div></section>`;
 }
 
