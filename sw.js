@@ -1,4 +1,4 @@
-const CACHE="schoonmaak-v9";
+const CACHE="schoonmaak-v10";
 const BESTANDEN=["./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BESTANDEN)).then(()=>self.skipWaiting()));
